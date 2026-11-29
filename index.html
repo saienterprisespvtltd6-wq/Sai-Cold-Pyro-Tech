@@ -110,20 +110,21 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding-top:10px;pad
     </div>
     <label for="addr">Address</label><textarea id="addr" rows="3"></textarea>
     <div class="err" id="err" role="alert"></div>
-    <button class="btn" type="button" onclick="submitOrder()">Review &amp; Submit Booking</button>
+    <button class="btn" id="submitBtn" type="button" onclick="submitOrder()">Submit Booking</button>
   </section>
 </div>
 
 <section class="card" id="done" hidden>
-  <div class="tick">📝</div>
-  <h2>Almost done, <span id="doneName"></span></h2>
+  <div class="tick">✅</div>
+  <h2>Booking received, <span id="doneName"></span></h2>
   <p id="doneMsg" class="muted"></p>
+  <p id="saveStatus" role="status"><b></b></p>
   <ul class="steps">
-    <li><b>Step 1.</b> Tap <b>Save My Booking</b>. A new tab opens and records your order with us.</li>
-    <li><b>Step 2.</b> Tap <b>Send on WhatsApp</b> and press Send, so the seller sees it right away.</li>
+    <li><b>Last step:</b> tap <b>Send on WhatsApp</b> and press Send, so the seller sees your order right away.</li>
   </ul>
-  <a class="btn" id="saveBtn" href="#" target="_blank" rel="noopener">✅ Save My Booking</a>
   <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
+  <button class="btn alt" type="button" id="saveOrderBtn" onclick="saveOrder()">⬇️ Save my order (image)</button>
+  <a class="btn alt" id="saveBtn" href="#" target="_blank" rel="noopener" hidden>Try saving my booking again</a>
   <label for="summary">Booking details (if a button does not open, copy this and send it to 8939358262)</label>
   <textarea id="summary" readonly></textarea>
   <button class="btn alt" type="button" onclick="copySummary()" id="copyBtn">Copy booking details</button>
@@ -136,7 +137,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding-top:10px;pad
 <script>
 // ====== SETTINGS ======
 var SELLER_WA = "918939358262";
-var SCRIPT_URL = "https://script.google.com/macros/s/...."; // Google Apps Script Web App URL (saves to Google Sheet + emails owner)
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycb...your-long-id.../exec";
 var PRICE = {M:200, T:190};
 var on = {M:false, T:false};
 var $ = function(i){return document.getElementById(i)};
@@ -178,15 +179,83 @@ function submitOrder(){
   var q=Object.keys(d).map(function(k){return k+"="+encodeURIComponent(d[k])}).join("&");
   var saveLink=SCRIPT_URL+"?"+q+"&wa="+encodeURIComponent(waLink);
 
+  window.lastOrder={id:id,f:f,m:m,w:w,t:t};
   $("saveBtn").href=saveLink;
   $("waBtn").href=waLink;
-  $("saveBtn").hidden=!SCRIPT_URL;
   $("summary").value=msg.replace(/\*/g,"");
   $("doneName").textContent=f.name;
-  $("doneMsg").textContent="Booking "+id+" · ₹"+t.toLocaleString("en-IN")+". We will call you on "+f.phone+" after we receive it.";
+  $("doneMsg").textContent="Booking "+id+" · ₹"+t.toLocaleString("en-IN")+". We will call you on "+f.phone+" shortly.";
   $("copyBtn").textContent="Copy booking details";
-  $("formWrap").hidden=true;$("done").hidden=false;
-  window.scrollTo(0,0);
+  var btn=$("submitBtn");
+  btn.disabled=true;btn.textContent="Saving your booking…";
+  saveBooking(d).then(function(ok){
+    btn.disabled=false;btn.textContent="Submit Booking";
+    $("saveStatus").textContent=ok?"✓ Your booking has been sent to us.":"We could not save your booking automatically. Please tap Send on WhatsApp below so we receive it.";
+    $("saveBtn").hidden=ok;
+    $("formWrap").hidden=true;$("done").hidden=false;
+    window.scrollTo(0,0);
+  });
+}
+// Sends the order to Google Sheet in the background. Works on iPhone and Android
+// because it is a normal web request, not a page redirect or pop-up.
+function saveBooking(d){
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf("PASTE")===0)return Promise.resolve(false);
+  var body=new URLSearchParams();
+  Object.keys(d).forEach(function(k){body.append(k,d[k])});
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort()},20000);
+  return fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:body,signal:ctrl?ctrl.signal:undefined})
+    .then(function(){clearTimeout(timer);return true})
+    .catch(function(){clearTimeout(timer);return false});
+}
+// ===== Customer receipt: draws the order as an image the customer can save or share =====
+function wrapText(ctx,text,maxW){
+  var words=text.split(" "),line="",out=[];
+  words.forEach(function(w){var test=line?line+" "+w:w;if(ctx.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});
+  if(line)out.push(line);return out;
+}
+function downloadBlob(blob,name){
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+function saveOrder(){
+  var o=window.lastOrder;if(!o)return;
+  var F="system-ui,-apple-system,Segoe UI,Roboto,sans-serif",W=800,pad=40,LX=pad+170;
+  var c=document.createElement("canvas"),ctx=c.getContext("2d");c.width=W;
+  ctx.font="bold 26px "+F;
+  var rows=[["Booking ID",o.id],["Date",o.f.date],["Name",o.f.name],["Phone",o.f.phone]];
+  if(o.m)rows.push(["Monkeybar",o.m+" x Rs 200 = Rs "+(o.m*200).toLocaleString("en-IN")]);
+  if(o.w)rows.push(["Taiwan",o.w+" x Rs 190 = Rs "+(o.w*190).toLocaleString("en-IN")]);
+  rows.push(["Total","Rs "+o.t.toLocaleString("en-IN")]);
+  var addr=wrapText(ctx,o.f.addr+", "+o.f.city+", "+o.f.dist+" - "+o.f.pin,W-LX-pad);
+  var H=170+rows.length*48+addr.length*36+150;
+  c.height=H;ctx=c.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#d9480f";ctx.fillRect(0,0,W,110);
+  ctx.fillStyle="#ffffff";ctx.textAlign="center";
+  ctx.font="bold 32px "+F;ctx.fillText("SAI COLD PYRO WHOLESELLER",W/2,52);
+  ctx.font="24px "+F;ctx.fillText("Booking Receipt",W/2,88);
+  ctx.textAlign="left";
+  var y=170;
+  rows.forEach(function(r){
+    ctx.fillStyle="#6b5a45";ctx.font="24px "+F;ctx.fillText(r[0],pad,y);
+    ctx.fillStyle="#1f1300";ctx.font="bold 26px "+F;ctx.fillText(r[1],LX,y);y+=48;
+  });
+  ctx.fillStyle="#6b5a45";ctx.font="24px "+F;ctx.fillText("Address",pad,y);
+  ctx.fillStyle="#1f1300";ctx.font="bold 26px "+F;
+  addr.forEach(function(l){ctx.fillText(l,LX,y);y+=36});
+  y+=34;ctx.fillStyle="#6b5a45";ctx.font="21px "+F;
+  ctx.fillText("629/183 Perumal Agaram Main Road, Thiruverkadu, Chennai 600077",pad,y);
+  ctx.fillText("Phone: 8939358262",pad,y+32);
+  c.toBlob(function(blob){
+    if(!blob)return;
+    var name="booking-"+o.id+".png",file=null;
+    try{file=new File([blob],name,{type:"image/png"})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"My booking "+o.id}).catch(function(){downloadBlob(blob,name)});
+    }else{downloadBlob(blob,name)}
+  },"image/png");
 }
 function backToForm(){$("done").hidden=true;$("formWrap").hidden=false;window.scrollTo(0,0)}
 function copySummary(){
