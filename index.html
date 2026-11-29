@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}[hidden]{display:none!important}</style>
+<title>SAI Cold Pyro Wholeseller</title>
+<style>
+/* Layout: single centered booking column under a full-width orange header band */
+:root{box-sizing:border-box;
+--bg:#fff7ed;--card:#ffffff;--text:#1f1300;--muted:#6b5a45;--accent:#e8590c;--accent2:#fd7e14;--line:#f1d9bf;--ok:#1b7f3b;--err:#c2255c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#17110a;--card:#241a10;--text:#fff3e3;--muted:#c9b59b;--accent:#ff8a3d;--accent2:#ffa45c;--line:#43301d;--ok:#5fd68a;--err:#ff7aa8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17110a;--card:#241a10;--text:#fff3e3;--muted:#c9b59b;--accent:#ff8a3d;--accent2:#ffa45c;--line:#43301d;--ok:#5fd68a;--err:#ff7aa8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+header{background:linear-gradient(135deg,#c2410c,#f97316);color:#fff;text-align:center;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{margin:0 0 6px;font-size:1.35rem;letter-spacing:.5px;text-wrap:balance}
+header p{margin:2px 0;font-size:.92rem}
+header a{color:#fff;font-weight:700}
+main{max-width:720px;margin:0 auto;padding-block:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:0 0 6px}
+.muted{color:var(--muted);font-size:.9rem}
+.uses{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.uses span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.8rem}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prod{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--card);cursor:pointer;color:var(--text);font:inherit;min-width:0}
+.prod.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.prod .ico{font-size:2.6rem}
+.prod b{display:block;margin:4px 0}
+.prod .pr{color:var(--accent);font-weight:800;font-size:1.1rem}
+.qty{margin-top:12px;display:none}
+.qty.show{display:block}
+.qrow{display:flex;gap:8px;align-items:center}
+.qrow button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:1.3rem;cursor:pointer}
+.qrow input{width:90px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit}
+.sub{margin-top:8px;font-weight:700;font-variant-numeric:tabular-nums}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid>div{min-width:0}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.total{display:flex;justify-content:space-between;align-items:center;font-size:1.25rem;font-weight:800;padding:12px;border-radius:10px;background:var(--bg);border:1px dashed var(--accent);font-variant-numeric:tabular-nums}
+.total span:last-child{color:var(--accent)}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#d9480f,#f76707);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700}
+.btn:focus-visible,.prod:focus-visible,.chips button:focus-visible,.qrow button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--err);font-size:.85rem;margin-top:8px;min-height:1em}
+#done{text-align:center}
+#done .tick{font-size:3rem;color:var(--ok)}
+.steps{text-align:left;margin:12px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.steps li{font-size:.92rem}
+#summary{margin-top:14px;min-height:150px;font-size:.9rem}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding-top:10px;padding-bottom:24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SAI COLD PYRO WHOLESELLER</h1>
+  <p>629/183 Perumal Agaram Main Road, Thiruverkadu, Chennai 600077</p>
+  <p>📞 <a href="tel:+918939358262">8939358262</a></p>
+</header>
+<main>
+<div id="formWrap">
+  <section class="card">
+    <h2>Imported Cold Pyro – Book Your Order</h2>
+    <div class="muted">Perfect for events &amp; celebrations. Choose a product, enter quantity and book.</div>
+    <div class="uses">
+      <span>Weddings</span><span>Receptions</span><span>Birthday Parties</span><span>Engagements</span><span>Anniversaries</span><span>Corporate Events</span><span>Concerts</span><span>Stage Shows</span><span>Photo Shoots</span><span>Movies / VFX</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. Select Product</h2>
+    <div class="products">
+      <button type="button" class="prod" id="pM" onclick="toggle('M')"><div class="ico">🎆</div><b>Monkeybar Cold Pyro</b><div class="pr">₹200 / piece</div></button>
+      <button type="button" class="prod" id="pT" onclick="toggle('T')"><div class="ico">✨</div><b>Taiwan Cold Pyro</b><div class="pr">₹190 / piece</div></button>
+    </div>
+    <div class="qty" id="qM"><label for="nM">Monkeybar – quantity (pieces)</label>
+      <div class="qrow"><button type="button" aria-label="Decrease Monkeybar quantity" onclick="step('M',-1)">−</button><input type="number" id="nM" min="0" value="1" inputmode="numeric" oninput="calc()"><button type="button" aria-label="Increase Monkeybar quantity" onclick="step('M',1)">+</button></div>
+      <div class="chips" data-p="M"></div><div class="sub" id="sM"></div></div>
+    <div class="qty" id="qT"><label for="nT">Taiwan – quantity (pieces)</label>
+      <div class="qrow"><button type="button" aria-label="Decrease Taiwan quantity" onclick="step('T',-1)">−</button><input type="number" id="nT" min="0" value="1" inputmode="numeric" oninput="calc()"><button type="button" aria-label="Increase Taiwan quantity" onclick="step('T',1)">+</button></div>
+      <div class="chips" data-p="T"></div><div class="sub" id="sT"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Amount</h2>
+    <div class="total"><span>Total Amount</span><span id="total">₹0</span></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Customer Details</h2>
+    <div class="grid">
+      <div><label for="date">Date</label><input type="date" id="date"></div>
+      <div><label for="name">Customer Name</label><input id="name" autocomplete="name"></div>
+      <div><label for="phone">Phone Number</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel"></div>
+      <div><label for="pin">Pincode</label><input id="pin" inputmode="numeric" maxlength="6"></div>
+      <div><label for="city">City</label><input id="city"></div>
+      <div><label for="dist">District</label><input id="dist"></div>
+    </div>
+    <label for="addr">Address</label><textarea id="addr" rows="3"></textarea>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" type="button" onclick="submitOrder()">Review &amp; Submit Booking</button>
+  </section>
+</div>
+
+<section class="card" id="done" hidden>
+  <div class="tick">📝</div>
+  <h2>Almost done, <span id="doneName"></span></h2>
+  <p id="doneMsg" class="muted"></p>
+  <ul class="steps">
+    <li><b>Step 1.</b> Tap <b>Save My Booking</b>. A new tab opens and records your order with us.</li>
+    <li><b>Step 2.</b> Tap <b>Send on WhatsApp</b> and press Send, so the seller sees it right away.</li>
+  </ul>
+  <a class="btn" id="saveBtn" href="#" target="_blank" rel="noopener">✅ Save My Booking</a>
+  <a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">📲 Send on WhatsApp</a>
+  <label for="summary">Booking details (if a button does not open, copy this and send it to 8939358262)</label>
+  <textarea id="summary" readonly></textarea>
+  <button class="btn alt" type="button" onclick="copySummary()" id="copyBtn">Copy booking details</button>
+  <button class="btn alt" type="button" onclick="backToForm()">← Edit my order</button>
+  <div class="note">Your booking is final only after we receive it. If you do not hear from us, call 8939358262.</div>
+</section>
+</main>
+<footer>© SAI COLD PYRO WHOLESELLER · 8939358262</footer>
+
+<script>
+// ====== SETTINGS ======
+var SELLER_WA = "918939358262";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJkmDVNEL_dmUxXuDQdsZYTK--9UgWcgBpql5DztQF33UKnQZTMOunIprd7sOgwtedJg/exec"; // Google Apps Script Web App URL (saves to Google Sheet + emails owner)
+var PRICE = {M:200, T:190};
+var on = {M:false, T:false};
+var $ = function(i){return document.getElementById(i)};
+
+function todayLocal(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+$("date").value = todayLocal();
+
+["M","T"].forEach(function(k){
+  var c = document.querySelector('.chips[data-p="'+k+'"]');
+  [1,5,10,25,50,100].forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=function(){$("n"+k).value=n;calc()};c.appendChild(b)});
+});
+function toggle(k){on[k]=!on[k];$("p"+k).classList.toggle("sel",on[k]);$("q"+k).classList.toggle("show",on[k]);if(on[k]&&!+$("n"+k).value)$("n"+k).value=1;calc()}
+function step(k,d){var v=Math.max(0,(+$("n"+k).value||0)+d);$("n"+k).value=v;calc()}
+function qty(k){return on[k]?Math.max(0,Math.floor(+$("n"+k).value||0)):0}
+function calc(){
+  var t=0;
+  ["M","T"].forEach(function(k){var q=qty(k),s=q*PRICE[k];t+=s;$("s"+k).textContent=on[k]?(q+" × ₹"+PRICE[k]+" = ₹"+s.toLocaleString("en-IN")):""});
+  $("total").textContent="₹"+t.toLocaleString("en-IN");return t;
+}
+
+function submitOrder(){
+  var t=calc(),m=qty("M"),w=qty("T"),e=$("err");e.textContent="";
+  if(!m&&!w){e.textContent="Please select a product and enter quantity.";return}
+  var f={date:$("date").value,name:$("name").value.trim(),phone:$("phone").value.trim(),pin:$("pin").value.trim(),city:$("city").value.trim(),dist:$("dist").value.trim(),addr:$("addr").value.trim()};
+  if(!f.date||!f.name||!f.addr||!f.city||!f.dist){e.textContent="Please fill all the details.";return}
+  if(!/^[6-9]\d{9}$/.test(f.phone)){e.textContent="Enter a valid 10-digit phone number.";return}
+  if(!/^\d{6}$/.test(f.pin)){e.textContent="Enter a valid 6-digit pincode.";return}
+
+  var id="SCP"+Date.now().toString().slice(-8);
+  var msg="*New Pyro Booking Received* ("+id+")\n"+
+    "Name: "+f.name+"\nPhone: "+f.phone+"\nDate: "+f.date+"\n"+
+    (m?"Monkeybar: "+m+" × 200 = ₹"+(m*200)+"\n":"")+(w?"Taiwan: "+w+" × 190 = ₹"+(w*190)+"\n":"")+
+    "*Total: ₹"+t+"*\nAddress: "+f.addr+", "+f.city+", "+f.dist+" - "+f.pin;
+  var waLink="https://wa.me/"+SELLER_WA+"?text="+encodeURIComponent(msg);
+
+  // Save link: a real link the customer taps. iPhone Safari and in-app browsers
+  // allow this, but they block a page that redirects itself or opens pop-ups.
+  var d={id:id,date:f.date,name:f.name,phone:f.phone,address:f.addr,city:f.city,district:f.dist,pincode:f.pin,monkeybar:m,taiwan:w,total:t};
+  var q=Object.keys(d).map(function(k){return k+"="+encodeURIComponent(d[k])}).join("&");
+  var saveLink=SCRIPT_URL+"?"+q+"&wa="+encodeURIComponent(waLink);
+
+  $("saveBtn").href=saveLink;
+  $("waBtn").href=waLink;
+  $("saveBtn").hidden=!SCRIPT_URL;
+  $("summary").value=msg.replace(/\*/g,"");
+  $("doneName").textContent=f.name;
+  $("doneMsg").textContent="Booking "+id+" · ₹"+t.toLocaleString("en-IN")+". We will call you on "+f.phone+" after we receive it.";
+  $("copyBtn").textContent="Copy booking details";
+  $("formWrap").hidden=true;$("done").hidden=false;
+  window.scrollTo(0,0);
+}
+function backToForm(){$("done").hidden=true;$("formWrap").hidden=false;window.scrollTo(0,0)}
+function copySummary(){
+  var ta=$("summary"),b=$("copyBtn");
+  function fallback(){ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);b.textContent="Selected. Press Copy in the menu."}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(function(){b.textContent="Copied ✓"},fallback);
+    }else{fallback()}
+  }catch(x){fallback()}
+}
+</script>
+
+</body>
+</html>
